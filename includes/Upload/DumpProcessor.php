@@ -19,6 +19,11 @@ use function array_filter;
 use function array_unique;
 use function array_values;
 use function count;
+use function fclose;
+use function fopen;
+use function fread;
+use function in_array;
+use function is_readable;
 use function intdiv;
 use function ksort;
 use function libxml_clear_errors;
@@ -102,6 +107,33 @@ class DumpProcessor {
 		private readonly UploadVerification $uploadVerification,
 	) {
 		$options->assertRequiredOptions( self::CONSTRUCTOR_OPTIONS );
+	}
+
+	/**
+	 * Corrects the type that was guessed for a file. A dump that starts with the root element, as the ones that leave
+	 * out the optional XML declaration do, can be taken for a page of HTML or for text, as its first elements can be
+	 * ones of HTML, such as the title of a page.
+	 */
+	public static function correctMimeType( string $mime, string $path ): string {
+		if ( !in_array( $mime, [ 'text/html', 'text/plain', 'unknown/unknown' ], true ) ) {
+			return $mime;
+		}
+
+		$handle = is_readable( $path ) ? fopen( $path, 'rb' ) : false;
+		if ( $handle === false ) {
+			return $mime;
+		}
+
+		$start = fread( $handle, 1024 );
+		fclose( $handle );
+
+		if ( $start === false ) {
+			return $mime;
+		}
+
+		// The byte order mark of UTF-8 and the white space may come before the element.
+		$matches = preg_match( '/^(?:\xEF\xBB\xBF)?\s*<mediawiki[\s>]/', $start );
+		return $matches === 1 ? 'application/xml' : $mime;
 	}
 
 	/** @return list<string> The ArchiveReader::FORMAT_* constants of the archives that can be read here. */
