@@ -588,7 +588,10 @@ class SpecialRequestImport extends FormSpecialPage {
 				return Status::newFatal( 'uploadvirus', $virus );
 			}
 
-			$mime = $this->mimeAnalyzer->guessMimeType( $uploadBase->getTempPath() );
+			$mime = DumpProcessor::correctMimeType(
+				$this->mimeAnalyzer->guessMimeType( $uploadBase->getTempPath() ),
+				$uploadBase->getTempPath()
+			);
 			if ( !in_array( $mime, $this->dumpProcessor->getAcceptedMimeTypes(), true ) ) {
 				return Status::newFatal( 'filetype-mime-mismatch', 'xml', $mime );
 			}

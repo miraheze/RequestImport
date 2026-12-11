@@ -197,7 +197,7 @@ class RequestImportUploadFromChunks extends UploadFromChunks {
 	/** @return ?array{status: int, details: list<string>} What is wrong with the type of the file, if anything. */
 	private function getTypeError( string $path ): ?array {
 		$services = MediaWikiServices::getInstance();
-		$mime = $services->getMimeAnalyzer()->guessMimeType( $path );
+		$mime = DumpProcessor::correctMimeType( $services->getMimeAnalyzer()->guessMimeType( $path ), $path );
 
 		$definition = self::TYPES[$this->type];
 		$processor = $services->getService( 'RequestImport.DumpProcessor' );
@@ -236,7 +236,10 @@ class RequestImportUploadFromChunks extends UploadFromChunks {
 			return $error;
 		}
 
-		$mime = MediaWikiServices::getInstance()->getMimeAnalyzer()->guessMimeType( $this->getTempPath() );
+		$mime = DumpProcessor::correctMimeType(
+			MediaWikiServices::getInstance()->getMimeAnalyzer()->guessMimeType( $this->getTempPath() ),
+			$this->getTempPath()
+		);
 
 		// Core hashes and inspects the whole file for these when they are missing, which takes
 		// minutes of CPU for a large archive, and nothing here uses them.

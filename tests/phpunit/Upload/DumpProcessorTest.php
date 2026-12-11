@@ -607,6 +607,33 @@ class DumpProcessorTest extends MediaWikiIntegrationTestCase {
 		$this->assertStatusError( 'requestimport-xml-invalid', $status );
 	}
 
+	public function testDumpWithoutXmlDeclarationIsNotTakenForHtml(): void {
+		$withTitle = "<mediawiki xmlns=\"http://www.mediawiki.org/xml/export-0.11/\" version=\"0.11\">\n" .
+			"<page><title>Main Page</title><ns>0</ns><id>1</id></page></mediawiki>";
+
+		$this->assertSame(
+			'application/xml',
+			DumpProcessor::correctMimeType( 'text/html', $this->newFile( $withTitle ) )
+		);
+
+		$this->assertSame(
+			'application/xml',
+			DumpProcessor::correctMimeType( 'text/plain', $this->newFile( "\xEF\xBB\xBF\n<mediawiki>" ) )
+		);
+	}
+
+	public function testOtherFilesKeepTheirType(): void {
+		$page = $this->newFile( '<html><title>A page</title></html>' );
+		$this->assertSame( 'text/html', DumpProcessor::correctMimeType( 'text/html', $page ) );
+
+		$other = $this->newFile( '<mediawikis></mediawikis>' );
+		$this->assertSame( 'text/html', DumpProcessor::correctMimeType( 'text/html', $other ) );
+
+		$xml = $this->newFile( '<mediawiki>' );
+		$this->assertSame( 'application/zip', DumpProcessor::correctMimeType( 'application/zip', $xml ) );
+		$this->assertSame( 'text/html', DumpProcessor::correctMimeType( 'text/html', '/not/a/file' ) );
+	}
+
 	public function testMimeTypesFollowTheConfiguredPrograms(): void {
 		$plain = $this->newProcessor( self::MAX_SIZE, true, [] );
 		$this->assertNotContains( 'application/x-xz', $plain->getAcceptedMimeTypes() );
