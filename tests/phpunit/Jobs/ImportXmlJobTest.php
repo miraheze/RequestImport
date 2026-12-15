@@ -139,6 +139,9 @@ class ImportXmlJobTest extends MediaWikiIntegrationTestCase {
 	}
 
 	public function testGetImportSourceReportsFailureWhenSourceIsMissing(): void {
+		$this->setTemporaryHook( 'RequestImportXmlGetFile', static function (): void {
+		} );
+
 		$id = $this->addRequest();
 		$job = $this->newJob( $id );
 
