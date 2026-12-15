@@ -23,7 +23,9 @@ use function array_map;
 use function array_unique;
 use function array_values;
 use function count;
+use function file_exists;
 use function file_put_contents;
+use function unlink;
 use function wfTempDir;
 
 /**
@@ -138,7 +140,10 @@ class ImportXmlJobTest extends MediaWikiIntegrationTestCase {
 	}
 
 	public function testGetImportSourceReportsFailureWhenSourceIsMissing(): void {
-		$this->setTemporaryHook( 'RequestImportXmlGetFile', static function (): void {
+		$this->setTemporaryHook( 'RequestImportXmlGetFile', static function ( string $filePath ): void {
+			if ( file_exists( $filePath ) ) {
+				unlink( $filePath );
+			}
 		} );
 
 		$id = $this->addRequest();
