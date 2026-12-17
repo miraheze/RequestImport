@@ -77,6 +77,7 @@
 	"requestimport-info-command": "'''此导入的指令：'''<code>$1</code>",
 	"requestimport-info-filesize": "'''此导入的文件大小：''' $1",
 	"requestimport-info-groups": "$1在$2所属的用户组：$3",
+	"requestimport-info-history-partial": "这个导出文件似乎不包含完整的修订历史记录。某些修订版本指向的父版本并不存在于该文件中，这通常意味着只导出了部分修订版本。这是一个明显的迹象，但检查无法区分源维基上已删除的修订版本和遗漏的修订版本。",
 	"requestimport-info-interwiki": "使用以下字段将跨wiki前缀添加到$1的本地跨wiki表。在提交之前请确保值是正确的。",
 	"requestimport-info-no-file-found": "在$1找不到文件。它可能已被删除。",
 	"requestimport-info-no-interwiki-prefix": "目标wiki（$1）上不存在指向来源wiki（$2）的跨wiki前缀。建议您在继续之前添加一个。",
