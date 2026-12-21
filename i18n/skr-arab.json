@@ -57,7 +57,7 @@
 	"requestimport-archive-mixed": "ہک توں زیادہ فائلاں آلے آرکائیو وچ صرف XML فائلاں تھی سڳدیاں ہن۔",
 	"requestimport-archive-ratio": "آرکائیو قبول تھیوݨ واسطے ٻہوں زیادہ دٻایا ڳیا ہے۔",
 	"requestimport-archive-too-large": "آرکائیو منظور سائز $1 توں زیادہ پھیل ویندا ہے۔",
-	"requestimport-archive-too-many-entries": "آرکائیو وچ منظور $1 {{PLURAL:$1|اندراج|اندراج}} توں زیادہ ہن۔",
+	"requestimport-archive-too-many-entries": "آرکائیو وچ منظور $1 {{PLURAL:$1|اندراج}} توں زیادہ ہن۔",
 	"requestimport-archive-unreadable": "آرکائیو پڑھیا کائنی ون٘ڄ سڳیا۔",
 	"requestimport-archive-unsafe": "آرکائیو وچ ہک اندراج ہے جیڑھا قبول کائنی۔ خفیہ فائلاں، لنک، خاص فائلاں تے غیر معمولی ناں دی اجازت کائنی۔",
 	"requestimport-button-copy": "(کلپ بورڈ تے نقل کرو)",
