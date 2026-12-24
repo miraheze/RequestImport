@@ -70,6 +70,7 @@
 	"requestimport-help-upload-xml-history": "导出文件应包含页面的完整修订历史。",
 	"requestimport-help-upload-xml-types": "支持的归档文件类型有$1。TAR格式也可以压缩为$2等。",
 	"requestimport-help-upload-xml-url": "仅允许未压缩的XML文件。",
+	"requestimport-images-file-rejected": "$1：$2",
 	"requestimport-images-skip-extension": "其扩展名.$1无法上传到此wiki。",
 	"requestimport-import-finished": "导入已完成。",
 	"requestimport-import-started": "成功开始导入。",
