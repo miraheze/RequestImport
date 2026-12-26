@@ -379,6 +379,7 @@
 				"requestimport-verification-merging",
 				"requestimport-verification-rejected",
 				"requestimport-verification-reload",
+				"requestimport-verification-storing",
 				"requestimport-verification-waiting"
 			]
 		}
