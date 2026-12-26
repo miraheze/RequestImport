@@ -140,6 +140,8 @@ class RequestManager {
 	private stdClass|false $row;
 	private int $ID;
 
+	private ?bool $hasImages = null;
+
 	public function __construct(
 		private readonly IConnectionProvider $connectionProvider,
 		private readonly HookRunner $hookRunner,
@@ -165,6 +167,7 @@ class RequestManager {
 	public function loadFromID( int $requestID ): void {
 		$this->dbw = $this->connectionProvider->getPrimaryDatabase( self::VIRTUAL_DOMAIN );
 		$this->ID = $requestID;
+		$this->hasImages = null;
 		$this->targetStateProvider->clear();
 
 		$this->row = $this->dbw->newSelectQueryBuilder()
@@ -600,6 +603,7 @@ class RequestManager {
 	 * @param Closure( int ): void $onProgress Called with the percentage that is stored.
 	 */
 	public function publishExtractedImages( array $files, Closure $onProgress ): Status {
+		$this->hasImages = null;
 		$backend = $this->storage->getBackend();
 		$directory = $this->getFilePath();
 
@@ -793,12 +797,12 @@ class RequestManager {
 			return false;
 		}
 
+		$backend = $this->storage->getBackend();
 		if ( $this->getType() === RequestType::Images ) {
-			// One entry of the listing is enough, so a large import is not listed in full.
-			return $this->getImageFiles()->valid();
+			$this->hasImages ??= $backend->directoryExists( [ 'dir' => $this->getFilePath() ] ) === true;
+			return $this->hasImages;
 		}
 
-		$backend = $this->storage->getBackend();
 		return $backend->fileExists( [ 'src' => $this->getFilePath() ] ) === true;
 	}
 
@@ -913,6 +917,7 @@ class RequestManager {
 	 * @param list<string> $names
 	 */
 	public function releaseHeldImages( array $names ): Status {
+		$this->hasImages = null;
 		$backend = $this->storage->getBackend();
 		$held = $this->getHeldDirectory();
 		$directory = $this->getFilePath();
@@ -958,6 +963,7 @@ class RequestManager {
 	}
 
 	public function deleteFile(): bool {
+		$this->hasImages = null;
 		if ( $this->getType() === RequestType::Remote ) {
 			return true;
 		}
