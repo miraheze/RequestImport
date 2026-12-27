@@ -377,11 +377,7 @@ class RequestManager {
 	}
 
 	public function targetExists(): bool {
-		return $this->wikiExists( $this->getTarget() );
-	}
-
-	private function wikiExists( string $dbname ): bool {
-		return in_array( $dbname, $this->options->get( MainConfigNames::LocalDatabases ), true );
+		return in_array( $this->getTarget(), $this->options->get( MainConfigNames::LocalDatabases ), true );
 	}
 
 	public function getInterwikiPrefix(): string {
@@ -1136,16 +1132,15 @@ class RequestManager {
 	}
 
 	public function getLinkedStatus( int $linkedID, Authority $authority ): ?RequestStatus {
-		$row = $this->dbw->newSelectQueryBuilder()
+		$linked = clone $this;
+		$linked->row = $this->dbw->newSelectQueryBuilder()
 			->select( ISQLPlatform::ALL_ROWS )
 			->from( 'import_requests' )
 			->where( [ 'request_id' => $linkedID ] )
 			->caller( __METHOD__ )
 			->fetchRow();
 
-		return $row && $this->isRowViewableBy( $row, $authority ) ?
-			RequestStatus::tryFrom( $row->request_status ) :
-			null;
+		return $linked->exists() && $linked->isViewableBy( $authority ) ? $linked->getStatus() : null;
 	}
 
 	/** @return list<string> */
@@ -1195,20 +1190,9 @@ class RequestManager {
 
 	/** Private requests can only be seen by their requester and by those who may view private requests. */
 	public function isViewableBy( Authority $authority ): bool {
-		return $this->isRowViewableBy( $this->row, $authority );
-	}
-
-	private function isRowViewableBy( stdClass $row, Authority $authority ): bool {
-		if ( $authority->isAllowed( 'view-private-import-requests' ) ) {
-			return true;
-		}
-
-		if ( !$row->request_private && !$this->isWikiPrivate( $row->request_target ) ) {
-			return true;
-		}
-
-		$requester = $this->userFactory->newFromActorId( (int)$row->request_actor );
-		return $authority->getUser()->getName() === $requester->getName();
+		return !$this->isPrivate() ||
+			$authority->getUser()->getName() === $this->getRequester()->getName() ||
+			$authority->isAllowed( 'view-private-import-requests' );
 	}
 
 	/** Whether the request was marked as private, or the target wiki is private. */
@@ -1218,12 +1202,8 @@ class RequestManager {
 
 	/** Whether the target wiki is private, whatever the request is marked as. */
 	public function isTargetPrivate(): bool {
-		return $this->isWikiPrivate( $this->getTarget() );
-	}
-
-	private function isWikiPrivate( string $dbname ): bool {
 		// The privacy of a deleted wiki cannot be known, so assume it was private.
-		if ( !$this->wikiExists( $dbname ) ) {
+		if ( !$this->targetExists() ) {
 			return true;
 		}
 
@@ -1231,7 +1211,7 @@ class RequestManager {
 			return false;
 		}
 
-		$mwCore = $this->moduleFactory->core( $dbname );
+		$mwCore = $this->moduleFactory->core( $this->getTarget() );
 		if ( !$mwCore->isEnabled( 'private-wikis' ) ) {
 			return false;
 		}
